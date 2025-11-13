@@ -1,0 +1,61 @@
+/* Reset y Variables */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+    --primary-color: #007bff;
+    --secondary-color: #6c757d;  
+    --success-color: #28a745;
+    --bg-light: #f8f9fa;
+    --sidebar-width: 250px;
+    --transition: all 0.3s ease;
+}
+
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-light); color: #333; }
+
+/* Sidebar */
+.sidebar {
+    position: fixed;
+    top: 0; left: 0; width: var(--sidebar-width); height: 100vh;
+    background: linear-gradient(180deg, #007bff 0%, #0056b3 100%);
+    color: white; z-index: 1000;
+    transition: var(--transition);
+}
+.sidebar-header { padding: 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.sidebar-header h3 { margin: 0; font-size: 1.4rem; }
+.nav-link {
+    color: rgba(255,255,255,0.8); padding: 15px 20px; border-left: 3px solid transparent;
+    transition: var(--transition); text-decoration: none;
+}
+.nav-link:hover, .nav-link.active { 
+    color: white; background: rgba(255,255,255,0.1); border-left-color: white; 
+}
+.nav-link i { margin-right: 10px; }
+
+/* Main Content */
+.main-content { margin-left: var(--sidebar-width); transition: var(--transition); }
+.navbar { box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+.navbar-brand { font-weight: bold; }
+
+/* Secciones */
+.section { display: none; animation: fadeIn 0.5s ease; padding: 20px; }
+.section.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.table { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+.table th { background: var(--primary-color); color: white; }
+.table-hover tbody tr:hover { background: #f1f3f4; transform: scale(1.01); transition: var(--transition); }
+
+/* Modal */
+.modal-content { border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+.modal-header { background: var(--primary-color); color: white; border-radius: 15px 15px 0 0; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { width: 100%; height: auto; transform: translateX(-100%); }
+    .sidebar.show { transform: translateX(0); }
+    .main-content { margin-left: 0; }
+}
+
+
+
+
+

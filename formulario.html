@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Experto: Árbol de Decisiones para Delitos Informáticos (Ley 1273/2009)</title>
+     <link rel="stylesheet" href="styleformulario.css">
+     <link rel="sistema.js" href="sistema.js">
+
+</head>
+<body>
+    <div class="container">
+        <h1>Sistema Experto: Árbol de Decisiones</h1>
+        <p class="intro">Responde secuencialmente para identificar el artículo aplicable (Ley 1273/2009).</p>
+        
+        <!-- Barra de Progreso Dinámica -->
+        <div class="progress-bar">  
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        
+        <form id="decisionForm">
+            <!-- Contenedor Dinámico para Preguntas (Cargadas desde DB) -->
+            <div id="questionsContainer">
+                <!-- Las preguntas se generan dinámicamente aquí -->
+            </div>
+        </form>
+
+        <div id="results" style="display: none;">
+            <h2>Análisis Completo</h2>
+            <p id="articleResult">Artículo(s) aplicable(s): <strong id="selectedArticle"></strong></p>
+            <p id="explanation">Explicación: Basado en tus respuestas, el sistema experto aplica la regla IF-THEN correspondiente.</p>
+            <button type="button" class="next-btn" onclick="resetForm()">Nuevo Análisis</button>
+        </div>
+    </div>
+
+    <script>
+        // JS para Cargar Preguntas y Reglas desde DB, y Aplicar Lógica de Decisión Granular
+        let currentQuestion = 1;
+        let selectedArticles = [];
+        let respuestas = {}; // Almacena respuestas {q1: 'si', q2: 'no', ...}
+        let preguntas = []; // Array de preguntas desde DB
+        let reglas = []; // Array de reglas IF-THEN desde DB
+        const totalQuestions = 25;
+
+        // Cargar Preguntas y Reglas desde DB al Iniciar
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                // Fetch preguntas desde PHP (get_questions.php)
+                const preguntasRes = await fetch('get_questions.php');
+                const preguntasData = await preguntasRes.json();
+                if (preguntasData.success) {
+                    preguntas = preguntasData.questions;
+                } else {
+                    alert('Error al cargar preguntas: ' + preguntasData.message);
+                    return;
+                }
+
+                // Fetch reglas de decisión desde PHP (get_reglas.php - asume que existe)
+                const reglasRes = await fetch('get_reglas.php');
+                const reglasData = await reglasRes.json();
+                if (reglasData.success) {
+                    reglas = reglasData.reglas;
+                } else {
+                    alert('Error al cargar reglas: ' + reglasData.message);
+                    return;
+                }
+
+                // Generar formulario dinámico con preguntas
+                generarFormulario();
+                updateProgress();
+            } catch (error) {
+                alert('Error de conexión a DB: ' + error);
+            }
+        });
+
+        // Generar Preguntas Dinámicamente desde DB
+        function generarFormulario() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+
+            preguntas.forEach((pregunta, index) => {
+                const num = index + 1;
+                const div = document.createElement('div');
+                div.className = 'question' + (num === 1 ? ' active' : '');
+                div.id = `q${num}`;
+                div.innerHTML = `
+                    <h3>${num}. ${pregunta.texto} (IF: ${pregunta.descripcion_legal || 'Consulta regla DB'})</h3>
+                    <div class="options">
+                        <label><input type="radio" name="q${num}" value="si"><span>Sí → Ver regla DB</span></label>
+                        <label><input type="radio" name="q${num}" value="no"><span>No → Siguiente</span></label>
+                    </div>
+                    <button type="button" class="next-btn" onclick="nextQuestion(${num})">Siguiente</button>
+                    <button type="button" class="back-btn next-btn" onclick="prevQuestion(${num})" style="display: none;">Atrás</button>
+                `;
+                container.appendChild(div);
+            });
+
+            // Listener para radios (guardar respuesta)
+            preguntas.forEach((_, index) => {
+                const num = index + 1;
+                const radios = document.querySelectorAll(`input[name="q${num}"]`);
+                radios.forEach(radio => {
+                    radio.addEventListener('change', () => {
+                        respuestas[`q${num}`] = radio.value;
+                    });
+                });
+            });
+        }
+
+        // Actualizar barra de progreso
+        function updateProgress() {
+            const progress = (currentQuestion / totalQuestions) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        // Función Next Question con Lógica Granular de Reglas DB
+        function nextQuestion(qNum) {
+            const selected = document.querySelector(`input[name="q${qNum}"]:checked`);
+            if (!selected) {
+                alert('Selecciona una opción.');
+                return;
+            }
+            const value = selected.value;
+            const btn = event.target;
+            btn.disabled = true;
+            btn.classList.add('loading');
+            btn.textContent = '';
+
+            setTimeout(async () => {
+                // Consulta granular de conocimiento por hipótesis (reglas DB)
+                const reglaActiva = reglas.find(regla => {
+                    const condicion = regla.condicion_if.toLowerCase();
+                    const respuestasStr = Object.entries(respuestas).map(([k, v]) => `${k}=${v}`).join(' AND ');
+                    return condicion.includes(`q${qNum} = ${value}`) || (condicion.includes('and') && respuestasStr.includes(condicion.split('and')[0]));
+                });
+
+                if (reglaActiva) {
+                    selectedArticles.push(reglaActiva.articulo_codigo);
+                    // Mostrar hipótesis granular (consulta DB para explicación)
+                    alert(`Hipótesis Activada: ${reglaActiva.descripcion} → Artículo ${reglaActiva.articulo_codigo}`);
+                }
+
+                // Ramificación basada en respuesta y regla DB
+                if (qNum === 1 && value === 'si') {
+                    currentQuestion = 2;
+                } else if (qNum === 1 && value === 'no') {
+                    currentQuestion = 3;
+                } else if (qNum === 2 && value === 'si') {
+                    selectedArticles.push('269D');
+                    showResults();
+                    return;
+                } else if (qNum === 2 && value === 'no') {
+                    currentQuestion = 3;
+                } else if (qNum === 3 && value === 'si') {
+                    selectedArticles.push('269C');
+                    currentQuestion = 4;
+                } else if (qNum === 3 && value === 'no') {
+                    currentQuestion = 5;
+                } else if (qNum === 4 && value === 'si') {
+                    selectedArticles.push('269E');
+                    showResults();
+                    return;
+                } else if (qNum === 4 && value === 'no') {
+                    currentQuestion = 5;
+                } else if (qNum === 5 && value === 'si') {
+                    selectedArticles.push('269D');
+                    currentQuestion = 6;
+                } else if (qNum === 5 && value === 'no') {
+                    currentQuestion = 7;
+                } else if (qNum === 6 && value === 'si') {
+                    selectedArticles.push('269G');
+                    showResults();
+                    return;
+                } else if (qNum === 6 && value === 'no') {
+                    currentQuestion = 7;
+                } else if (qNum === 7 && value === 'si') {
+                    selectedArticles.push('269E');
+                    currentQuestion = 8;
+                } else if (qNum === 7 && value === 'no') {
+                    currentQuestion = 9;
+                } else if (qNum === 8 && value === 'si') {
+                    selectedArticles.push('269F');
+                    showResults();
+                    return;
+                } else if (qNum === 8 && value === 'no') {
+                    currentQuestion = 9;
+                } else if (qNum === 9 && value === 'si') {
+                    selectedArticles.push('269G');
+                    currentQuestion = 10;
+                } else if (qNum === 9 && value === 'no') {
+                    currentQuestion = 11;
+                } else if (qNum === 10 && value === 'si') {
+                    selectedArticles.push('269I');
+                    showResults();
+                    return;
+                } else if (qNum === 10 && value === 'no') {
+                    currentQuestion = 11;
+                } else if (qNum === 11 && value === 'si') {
+                    selectedArticles.push('269B');
+                    currentQuestion = 12;
+                } else if (qNum === 11 && value === 'no') {
+                    currentQuestion = 13;
+                } else if (qNum === 12 && value === 'si') {
+                    selectedArticles.push('269H');
+                    showResults();
+                    return;
+                } else if (qNum === 12 && value === 'no') {
+                    currentQuestion = 13;
+                } else if (qNum === 13 && value === 'si') {
+                    selectedArticles.push('269G');
+                    currentQuestion = 14;
+                } else if (qNum === 13 && value === 'no') {
+                    currentQuestion = 15;
+                } else if (qNum === 14 && value === 'si') {
+                    selectedArticles.push('269I');
+                    showResults();
+                    return;
+                } else if (qNum === 14 && value === 'no') {
+                    currentQuestion = 15;
+                } else if (qNum === 15 && value === 'si') {
+                    selectedArticles.push('269H');
+                    currentQuestion = 16;
+                } else if (qNum === 15 && value === 'no') {
+                    currentQuestion = 17;
+                } else if (qNum === 16 && value === 'si') {
+                    selectedArticles.push('269I');
+                    showResults();
+                    return;
+                } else if (qNum === 16 && value === 'no') {
+                    currentQuestion = 17;
+                } else if (qNum === 17 && value === 'si') {
+                    selectedArticles.push('269H');
+                    currentQuestion = 18;
+                } else if (qNum === 17 && value === 'no') {
+                    currentQuestion = 18;
+                } else if (qNum === 18 && value === 'si') {
+                    selectedArticles.push('269A', '269D');
+                    currentQuestion = 19;
+                } else if (qNum === 18 && value === 'no') {
+                    currentQuestion = 19;
+                } else if (qNum === 19 && value === 'si') {
+                    selectedArticles.push('269C', '269G');
+                    currentQuestion = 20;
+                } else if (qNum === 19 && value === 'no') {
+                    currentQuestion = 20;
+                } else if (qNum === 20 && value === 'si') {
+                    selectedArticles.push('269E', '269I');
+                    currentQuestion = 21;
+                } else if (qNum === 20 && value === 'no') {
+                    currentQuestion = 21;
+                } else if (qNum === 21 && value === 'si') {
+                    selectedArticles.push('269B', '269H');
+                    currentQuestion = 22;
+                } else if (qNum === 21 && value === 'no') {
+                    currentQuestion = 22;
+                } else if (qNum === 22 && value === 'si') {
+                    selectedArticles.push('269G', '269I');
+                    currentQuestion = 23;
+                } else if (qNum === 22 && value === 'no') {
+                    currentQuestion = 23;
+                } else if (qNum === 23 && value === 'si') {
+                    selectedArticles.push('269D', '269E');
+                    currentQuestion = 24;
+                } else if (qNum === 23 && value === 'no') {
+                    currentQuestion = 24;
+                } else if (qNum === 24 && value === 'si') {
+                    selectedArticles.push('269I', '269H');
+                    currentQuestion = 25;
+                } else if (qNum === 24 && value === 'no') {
+                    currentQuestion = 25;
+                } else if (qNum === 25 && value === 'si') {
+                    if (!selectedArticles.includes('269H')) selectedArticles.push('269H');
+                    showResults();
+                    return;
+                } else if (qNum === 25 && value === 'no') {
+                    showResults();
+                    return;
+                }
+
+                // Ocultar actual, mostrar siguiente
+                document.getElementById(`q${qNum}`).classList.remove('active');
+                if (currentQuestion <= totalQuestions) {
+                    document.getElementById(`q${currentQuestion}`).classList.add('active');
+                }
+                updateProgress();
+
+                btn.classList.remove('loading');
+                btn.disabled = false;
+                btn.textContent = 'Siguiente';
+            }, 300);
+        }
+
+        function prevQuestion(qNum) {
+            document.getElementById(`q${qNum}`).classList.remove('active');
+            currentQuestion = qNum - 1;
+            document.getElementById(`q${currentQuestion}`).classList.add('active');
+            updateProgress();
+        }
+
+        function showResults() {
+            // Ocultar todas las preguntas
+            for (let i = 1; i <= totalQuestions; i++) {
+                document.getElementById(`q${i}`).classList.remove('active');
+            }
+            document.getElementById('results').classList.add('show');
+            const uniqueArticles = [...new Set(selectedArticles)]; // Eliminar duplicados
+            document.getElementById('selectedArticle').textContent = uniqueArticles.join(', ');
+            document.getElementById('explanation').textContent = `Explicación: El sistema usó reglas IF-THEN para identificar ${uniqueArticles.length > 1 ? 'artículos múltiples' : 'el artículo'}. Consulta un experto legal.`;
+            updateProgress(); // 100%
+        }
+
+        function resetForm() {
+            selectedArticles = [];
+            currentQuestion = 1;
+            document.getElementById('results').classList.remove('show');
+            for (let i = 1; i <= totalQuestions; i++) {
+                document.getElementById(`q${i}`).classList.remove('active');
+                const radios = document.querySelectorAll(`#q${i} input[type="radio"]`);
+                radios.forEach(radio => radio.checked = false);
+            }
+            document.getElementById('q1').classList.add('active');
+            updateProgress();
+        }
+
+        // Inicializar progreso
+        updateProgress();
+    </script> 
+</body>
+</html>
+
+
+
+
+

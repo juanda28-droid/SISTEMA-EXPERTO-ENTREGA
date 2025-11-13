@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Principal Administrador - Sistema Experto Ley 1273/2009</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="admin-styles.css"> 
+    <link rel="admin" href="admin.html">
+    <link rel="admin-dashboard" href="admin-dashboard.html">
+    
+</head>
+<body>
+    <!-- Verificación de Token (JS la maneja: redirige si no logueado) -->
+    
+    <!-- Sidebar de Navegación -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h3><i class="fas fa-brain"></i> Sistema Experto Admin</h3>
+            <p class="text-muted small">Ley 1273/2009</p>
+        </div>
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link active" href="#reglas" onclick="loadSection('reglas')"><i class="fas fa-cogs"></i> Reglas IF-THEN</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#articulos" onclick="loadSection('articulos')"><i class="fas fa-file-alt"></i> Artículos Legales</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#preguntas" onclick="loadSection('preguntas')"><i class="fas fa-question-circle"></i> Preguntas del Formulario</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#usuarios" onclick="loadSection('usuarios')"><i class="fas fa-users"></i> Gestión de Usuarios</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Contenido Principal -->
+    <div class="main-content">
+        <header class="navbar navbar-expand navbar-dark bg-primary">
+            <div class="container-fluid">
+                <span class="navbar-brand">Panel Principal - Bienvenido, <span id="userName">Administrador</span></span>
+                <button class="navbar-toggler d-md-none" type="button" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="container-fluid mt-4">
+            <div id="content">
+                <!-- Sección por Defecto: Reglas -->
+                <div id="reglas-section" class="section active">
+                    <h2><i class="fas fa-cogs"></i> Gestión de Reglas de Decisión (IF-THEN)</h2>
+                    <p class="lead">Crea y edita reglas para enlazar preguntas con artículos legales.</p>
+                    <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#ruleModal" onclick="openAddRuleModal()">
+                        <i class="fas fa-plus"></i> Nueva Regla
+                    </button>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover" id="rulesTable">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Pregunta</th>
+                                    <th>Condición IF</th>
+                                    <th>Acción THEN</th>
+                                    <th>Artículo</th>
+                                    <th>Confianza</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rulesBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Sección Artículos -->
+                <div id="articulos-section" class="section">
+                    <h2><i class="fas fa-file-alt"></i> Artículos Legales (269A-I)</h2>
+                    <p class="lead">Gestiona los artículos de la Ley 1273/2009.</p>
+                    <button class="btn btn-success mb-3" data-bs-toggle="modal" data-bs-target="#articleModal" onclick="openAddArticleModal()">
+                        <i class="fas fa-plus"></i> Nuevo Artículo
+                    </button>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover" id="articlesTable">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Descripción</th>
+                                    <th>Pena</th>
+                                    <th>Consejo</th>
+                                    <th>Referencia</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="articlesBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Sección Preguntas -->
+                <div id="preguntas-section" class="section">
+                    <h2><i class="fas fa-question-circle"></i> Preguntas del Formulario (25 Total)</h2>
+                    <p class="lead">Edita las 25 preguntas para toma de decisiones.</p>
+                    <button class="btn btn-info mb-3" data-bs-toggle="modal" data-bs-target="#questionModal" onclick="openAddQuestionModal()">
+                        <i class="fas fa-plus"></i> Nueva Pregunta
+                    </button>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover" id="questionsTable">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Número</th>
+                                    <th>Texto</th>
+                                    <th>Tipo Respuesta</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="questionsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Sección Usuarios (Básica) -->
+                <div id="usuarios-section" class="section">
+                    <h2><i class="fas fa-users"></i> Gestión de Usuarios</h2>
+                    <p class="lead">Ver y editar roles de usuarios.</p>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover" id="usersTable">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Rol</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Área de Notificaciones -->
+            <div id="notifications" class="container mt-3"></div>
+        </div>
+    </div>
+
+    <!-- Modal Reglas (IF-THEN) -->
+    <div class="modal fade" id="ruleModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="modalTitle">Nueva Regla IF-THEN</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="ruleForm">
+                        <input type="hidden" id="editRuleId">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="pregunta_id" class="form-label">Pregunta Vinculada</label>
+                                <select class="form-control" id="pregunta_id" required>
+                                    <option value="">Selecciona...</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="articulo_codigo" class="form-label">Artículo</label>
+                                <select class="form-control" id="articulo_codigo" required>
+                                    <option value="">Selecciona...</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3 mt-3">
+                            <label for="condicion_if" class="form-label">Condición IF</label>
+                            <input type="text" class="form-control" id="condicion_if" placeholder="Ej: q1 = Sí AND q2 = No" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="accion_then" class="form-label">Acción THEN</label>
+                            <input type="text" class="form-control" id="accion_then" placeholder="Ej: Agregar artículo 269A" required>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="nivel_confianza" class="form-label">Nivel de Confianza</label>
+                                <select class="form-control" id="nivel_confianza" required>
+                                    <option value="bajo">Bajo</option>
+                                    <option value="medio" selected>Medio</option>
+                                    <option value="alto">Alto</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="descripcion" class="form-label">Descripción</label>
+                                <textarea class="form-control" id="descripcion" rows="2" placeholder="Explicación de la regla..."></textarea>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="saveRule()">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Artículos -->
+    <div class="modal fade" id="articleModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="articleModalTitle">Nuevo Artículo Legal</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="articleForm">
+                        <input type="hidden" id="editArticleCodigo">
+                        <div class="mb-3">
+                            <label for="codigo" class="form-label">Código (ej: 269A)</label>
+                            <input type="text" class="form-control" id="codigo" maxlength="10" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="descripcion" class="form-label">Descripción del Delito</label>
+                            <textarea class="form-control" id="descripcion" rows="2" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="pena" class="form-label">Pena Asociada</label>
+                            <input type="text" class="form-control" id="pena" placeholder="Ej: 48-96 meses + multa" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="consejo" class="form-label">Consejo Legal</label>
+                            <textarea class="form-control" id="consejo" rows="2"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="ley_referencia" class="form-label">Referencia Legal</label>
+                            <input type="text" class="form-control" id="ley_referencia" value="Ley 1273/2009">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-success" onclick="saveArticle()">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Preguntas -->
+    <div class="modal fade" id="questionModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title" id="questionModalTitle">Nueva Pregunta</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="questionForm">
+                        <input type="hidden" id="editQuestionId">
+                        <div class="mb-3">
+                            <label for="numero" class="form-label">Número Secuencial (1-25)</label>
+                            <input type="number" class="form-control" id="numero" min="1" max="25" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="texto" class="form-label">Texto de la Pregunta</label>
+                            <textarea class="form-control" id="texto" rows="3" required placeholder="Ej: ¿Involucra acceso no autorizado?"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="tipo_respuesta" class="form-label">Tipo de Respuesta</label>
+                            <select class="form-control" id="tipo_respuesta" required>
+                                <option value="si_no">Sí/No</option>
+                                <option value="texto">Texto Libre</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-info" onclick="saveQuestion()">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="admin-script.js"></script> <!-- JS dinámico con CRUD y fetch a backend -->
+    <script>
+        // Inicialización Rápida (Integra con admin-script.js)
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('adminToken');
+            if (!token) {
+                alert('Sesión expirada. Redirigiendo a login...');
+                window.location.href = 'index.html'; // Login inicial
+                return;
+            }
+            // Carga usuario para navbar
+            const user = JSON.parse(atob(token.split('.')[1])); // Decodifica JWT simple
+            document.getElementById('userName').textContent = user.username || 'Admin';
+            loadInitialData(); // Del JS: carga reglas, artículos, preguntas
+            loadSection('reglas'); // Sección por defecto
+        });
+
+        function toggleSidebar() {
+            document.querySelector('.sidebar').classList.toggle('show');
+        }
+    </script>
+</body>
+</html>
+
+
+

@@ -1,0 +1,297 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 50%, #80deea 100%); /* Gradiente suave y calmante (azul claro para tema legal) */
+    min-height: 100vh;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1a1a1a;
+}
+
+/* Contenedor Principal: Centrado, con elevación sutil y bordes redondeados */
+.container {
+    background: #ffffff;
+    padding: 2.5rem;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1); /* Sombra suave para profundidad */
+    max-width: 600px;
+    width: 100%;
+    position: relative;
+    overflow: hidden; /* Para efectos de animación */
+}
+
+/* Título: Elegante y centrado con animación de entrada */
+h1 {
+    text-align: center;
+    color: #0277bd; /* Azul profesional */
+    margin-bottom: 0.5rem;
+    font-size: 1.8rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    animation: fadeInDown 0.6s ease-out;
+}
+
+.intro {
+    text-align: center;
+    color: #607d8b;
+    margin-bottom: 2rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    animation: fadeInUp 0.6s ease-out 0.2s both;
+}
+
+/* Barra de Progreso: Indicador visual dinámico para UX (muestra avance) */
+.progress-bar {
+    width: 100%;
+    height: 6px;
+    background: #e0e0e0;
+    border-radius: 3px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4fc3f7, #0298cf);
+    width: 0%;
+    transition: width 0.4s ease;
+    border-radius: 3px;
+}
+
+/* Preguntas: Transiciones suaves para mostrar/ocultar */
+.question {
+    display: none;
+    margin-bottom: 1.5rem;
+    padding: 1.5rem;
+    border: 1px solid #e1f5fe;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #f8fcff, #e3f2fd); /* Gradiente sutil para frescura */
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); /* Sombra ligera */
+    transform: translateY(20px);
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); /* Easing suave para UX fluida */
+}
+
+.question.active {
+    display: block;
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.question h3 {
+    color: #0277bd;
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+/* Opciones: Interactividad visual con hover y focus */
+.options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    position: relative;
+}
+
+label:hover {
+    background: #e3f2fd;
+    border-color: #4fc3f7;
+    transform: translateX(4px); /* Micro-animación para engagement */
+}
+
+input[type="radio"] {
+    accent-color: #4fc3f7;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+input[type="radio"]:focus + span {
+    outline: 2px solid #4fc3f7;
+    border-radius: 4px;
+}
+
+/* Botones: Dinámicos con estados (hover, disabled, loading) */
+.next-btn, .back-btn {
+    width: 100%;
+    padding: 1rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.next-btn {
+    background: linear-gradient(135deg, #4fc3f7 0%, #0298cf 100%);
+    color: #ffffff;
+    margin-top: 1rem;
+}
+
+.next-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #29b6f6 0%, #0277bd 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(79, 195, 247, 0.3);
+}
+
+.back-btn {
+    background: linear-gradient(135deg, #b0bec5 0%, #90a4ae 100%);
+    color: #ffffff;
+    margin-top: 0.5rem;
+}
+
+.back-btn:hover {
+    background: linear-gradient(135deg, #90a4ae 0%, #78909c 100%);
+    transform: translateY(-1px);
+}
+
+.next-btn:disabled {
+    background: #cfd8dc;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.next-btn.loading::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    top: 50%;
+    left: 50%;
+    margin-left: -10px;
+    margin-top: -10px;
+    border: 2px solid transparent;
+    border-top: 2px solid #ffffff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Resultados: Animación de entrada triunfal */
+#results {
+    display: none;
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%);
+    border-radius: 12px;
+    border-left: 4px solid #2e7d32;
+    box-shadow: 0 4px 12px rgba(76, 175, 80, 0.2);
+    transform: scale(0.95);
+    opacity: 0;
+    transition: all 0.5s ease-out;
+}
+
+#results.show {
+    display: block;
+    transform: scale(1);
+    opacity: 1;
+}
+
+#results h2 {
+    color: #2e7d32;
+    margin-bottom: 1rem;
+    font-size: 1.3rem;
+}
+
+#results p {
+    margin-bottom: 0.75rem;
+    color: #388e3c;
+    line-height: 1.5;
+}
+
+/* Animaciones de entrada para UX inmersiva */
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive: Adaptable a móviles con UX prioritaria */
+@media (max-width: 480px) {
+    .container {
+        padding: 1.5rem;
+        margin: 0.5rem;
+    }
+    
+    h1 {
+        font-size: 1.5rem;
+    } 
+    
+    .question {
+        padding: 1rem;
+    }
+    
+    label {
+        padding: 0.5rem;
+        font-size: 0.9rem;
+    }
+    
+    .next-btn, .back-btn {
+        padding: 0.875rem;
+        font-size: 0.95rem;
+    }
+}
+
+/* Accesibilidad: Focus visible y alto contraste */
+label:focus-within {
+    outline: 2px solid #4fc3f7;
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+
+
+
+
+

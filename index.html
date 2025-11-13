@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro y Login - Sistema Experto</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1 id="pageTitle">Registro de Usuario</h1>
+        <p class="intro">Regístrate o inicia sesión para acceder al Sistema Experto.</p>
+        
+        <!-- Formulario de Registro -->
+        <form id="registerForm">
+            <div class="form-group">
+                <label for="username">Nombre de Usuario:</label>
+                <input type="text" id="username" required>
+                <div class="error-message" id="usernameError">El nombre de usuario es requerido.</div>
+            </div>
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" required>
+                <div class="error-message" id="emailError">Email inválido.</div>
+            </div>
+            <div class="form-group">
+                <label for="password">Contraseña:</label>
+                <input type="password" id="password" required minlength="6">
+                <div class="error-message" id="passwordError">La contraseña debe tener al menos 6 caracteres.</div>
+            </div>
+            <div class="form-group">
+                <label for="confirmPassword">Confirmar Contraseña:</label>
+                <input type="password" id="confirmPassword" required>
+                <div class="error-message" id="confirmError">Las contraseñas no coinciden.</div>
+            </div>
+            <button type="submit" class="next-btn">Registrarse</button>
+        </form>
+
+        <!-- Formulario de Login (Oculto por defecto) -->
+        <form id="loginForm" class="hidden">
+            <div class="form-group">
+                <label for="loginEmail">Email:</label>
+                <input type="email" id="loginEmail" required>
+                <div class="error-message" id="loginEmailError">Email requerido.</div>
+            </div>
+            <div class="form-group">
+                <label for="loginPassword">Contraseña:</label>
+                <input type="password" id="loginPassword" required>
+                <div class="error-message" id="loginPasswordError">Contraseña requerida.</div>
+            </div>
+            <button type="submit" class="next-btn">Iniciar Sesión</button>
+        </form>
+
+        <div class="toggle-link" id="toggleForm">¿Ya tienes cuenta? Inicia sesión</div>
+    </div>
+
+    <script>
+        // JavaScript para Toggle, Validación y Submit (Registro/Login) con Redirección
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos DOM
+            const registerForm = document.getElementById('registerForm');
+            const loginForm = document.getElementById('loginForm');
+            const toggleForm = document.getElementById('toggleForm');
+            const pageTitle = document.getElementById('pageTitle');
+            const usernameInput = document.getElementById('username');
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            const confirmInput = document.getElementById('confirmPassword');
+            const loginEmailInput = document.getElementById('loginEmail');
+            const loginPasswordInput = document.getElementById('loginPassword');
+
+            const errors = {
+                username: document.getElementById('usernameError'),
+                email: document.getElementById('emailError'),
+                password: document.getElementById('passwordError'),
+                confirm: document.getElementById('confirmError'),
+                loginEmail: document.getElementById('loginEmailError'),
+                loginPassword: document.getElementById('loginPasswordError')
+            };
+
+            // Función para mostrar/ocultar errores
+            function showError(input, errorElement, message) {
+                input.classList.add('error');
+                errorElement.textContent = message;
+                errorElement.classList.add('show');
+            }
+
+            function hideError(input, errorElement) {
+                input.classList.remove('error');
+                errorElement.classList.remove('show');
+            }
+
+            // Validación email
+            function isValidEmail(email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return emailRegex.test(email);
+            }
+
+            // Validación en tiempo real para registro
+            emailInput.addEventListener('blur', () => {
+                const value = emailInput.value.trim();
+                if (!value) {
+                    showError(emailInput, errors.email, 'El email es requerido.');
+                } else if (!isValidEmail(value)) {
+                    showError(emailInput, errors.email, 'Formato de email inválido.');
+                } else {
+                    hideError(emailInput, errors.email);
+                }
+            });
+
+            passwordInput.addEventListener('input', () => {
+                if (passwordInput.value.length < 6) {
+                    showError(passwordInput, errors.password, 'La contraseña debe tener al menos 6 caracteres.');
+                } else {
+                    hideError(passwordInput, errors.password);
+                }
+            });
+
+            confirmInput.addEventListener('input', () => {
+                if (confirmInput.value !== passwordInput.value) {
+                    showError(confirmInput, errors.confirm, 'Las contraseñas no coinciden.');
+                } else if (confirmInput.value.trim()) {
+                    hideError(confirmInput, errors.confirm);
+                }
+            });
+
+            usernameInput.addEventListener('blur', () => {
+                if (!usernameInput.value.trim()) {
+                    showError(usernameInput, errors.username, 'El nombre de usuario es requerido.');
+                } else {
+                    hideError(usernameInput, errors.username);
+                }
+            });
+
+            // Ocultar errores al tipear
+            [usernameInput, emailInput, passwordInput, confirmInput].forEach(input => {
+                input.addEventListener('input', () => {
+                    const errorKey = input.id === 'username' ? 'username' :
+                                     input.id === 'email' ? 'email' :
+                                     input.id === 'password' ? 'password' :
+                                     input.id === 'confirmPassword' ? 'confirm' : null;
+                    if (errorKey && errors[errorKey]) {
+                        hideError(input, errors[errorKey]);
+                    }
+                });
+            });
+
+            // Validación para login
+            loginEmailInput.addEventListener('blur', () => {
+                if (!loginEmailInput.value.trim()) {
+                    showError(loginEmailInput, errors.loginEmail, 'El email es requerido.');
+                } else {
+                    hideError(loginEmailInput, errors.loginEmail);
+                }
+            });
+
+            loginPasswordInput.addEventListener('blur', () => {
+                if (!loginPasswordInput.value.trim()) {
+                    showError(loginPasswordInput, errors.loginPassword, 'La contraseña es requerida.');
+                } else {
+                    hideError(loginPasswordInput, errors.loginPassword);
+                }
+            });
+
+            [loginEmailInput, loginPasswordInput].forEach(input => {
+                input.addEventListener('input', () => {
+                    const errorKey = input.id === 'loginEmail' ? 'loginEmail' : 'loginPassword';
+                    if (errors[errorKey]) {
+                        hideError(input, errors[errorKey]);
+                    }
+                });
+            });
+
+            // Toggle entre formularios
+            toggleForm.addEventListener('click', () => {
+                if (registerForm.classList.contains('hidden')) {
+                    // Mostrar registro
+                    loginForm.classList.add('hidden');
+                    registerForm.classList.remove('hidden');
+                    toggleForm.textContent = '¿Ya tienes cuenta? Inicia sesión';
+                    pageTitle.textContent = 'Registro de Usuario';
+                    usernameInput.focus();
+                } else {
+                    // Mostrar login
+                    registerForm.classList.add('hidden');
+                    loginForm.classList.remove('hidden');
+                    toggleForm.textContent = '¿No tienes cuenta? Regístrate';
+                    pageTitle.textContent = 'Iniciar Sesión';
+                    loginEmailInput.focus();
+                }
+            });
+
+            // Submit de registro
+            registerForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                let isValid = true;
+
+                if (!usernameInput.value.trim()) {
+                    showError(usernameInput, errors.username, 'El nombre de usuario es requerido.');
+                    isValid = false;
+                }
+                if (!emailInput.value.trim() || !isValidEmail(emailInput.value)) {
+                    showError(emailInput, errors.email, 'Email inválido o requerido.');
+                    isValid = false;
+                }
+                if (passwordInput.value.length < 6) {
+                    showError(passwordInput, errors.password, 'La contraseña debe tener al menos 6 caracteres.');
+                    isValid = false;
+                }
+                if (confirmInput.value !== passwordInput.value) {
+                    showError(confirmInput, errors.confirm, 'Las contraseñas no coinciden.');
+                    isValid = false;
+                }
+
+                if (isValid) {
+                    const users = JSON.parse(localStorage.getItem('users')) || [];
+                    const existingUser = users.find(user => user.email === emailInput.value.trim());
+                    if (existingUser) {
+                        alert('¡Error: Este email ya está registrado!');
+                        return;
+                    }
+                    const newUser = {
+                        id: Date.now(),
+                        username: usernameInput.value.trim(),
+                        email: emailInput.value.trim(),
+                        password: passwordInput.value
+                    };
+                    users.push(newUser);
+                    localStorage.setItem('users', JSON.stringify(users));
+                    alert(`¡Registro exitoso! Bienvenido, ${newUser.username}.`);
+                    registerForm.reset();
+                    toggleForm.click(); // Auto-toggle a login
+                }
+            });
+
+            // Submit de login con redirección
+            loginForm.addEventListener('submit', (e) => {  
+                e.preventDefault();
+                let isValid = true; 
+
+                
+
+                if (!loginEmailInput.value.trim()) {
+                    showError(loginEmailInput, errors.loginEmail, 'El email es requerido.');
+                    isValid = false;
+                }
+                if (!loginPasswordInput.value.trim()) {
+                    showError(loginPasswordInput, errors.loginPassword, 'La contraseña es requerida.');
+                    isValid = false;
+                }
+
+                if (isValid) {
+                    const users = JSON.parse(localStorage.getItem('users')) || [];
+                    const user = users.find(u => u.email === loginEmailInput.value.trim() && u.password === loginPasswordInput.value);
+                    if (user) {
+                        alert(`¡Login exitoso! Bienvenido, ${user.username}.`);
+                        localStorage.setItem('currentUser', JSON.stringify(user)); // Guardar sesión
+                        // Redirección a formulario.html
+                        window.location.href = 'formulario.html';
+                    } else {
+                        alert('Email o contraseña incorrectos.');
+                    }
+                    loginForm.reset();
+                }
+            });
+
+            // Focus inicial
+            usernameInput.focus();
+        });
+    </script>
+</body>
+</html>
+
+
+
+

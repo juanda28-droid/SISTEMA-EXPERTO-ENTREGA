@@ -1,0 +1,133 @@
+/* Estilos para Registro/Login con UX Excelente */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 50%, #80deea 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center; 
+    padding: 1rem;
+    color: #1a1a1a;
+}
+.container {
+    background: #ffffff;
+    padding: 2.5rem;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    max-width: 400px;
+    width: 100%;
+}
+h1 {
+    text-align: center;
+    color: #0277bd;
+    margin-bottom: 0.5rem;
+    font-size: 1.8rem;
+    font-weight: 600;
+    animation: fadeInDown 0.6s ease-out;
+}
+.intro {
+    text-align: center;
+    color: #607d8b;
+    margin-bottom: 2rem;
+    font-size: 0.95rem;
+    animation: fadeInUp 0.6s ease-out 0.2s both;
+}
+.form-group {
+    margin-bottom: 1.5rem;
+}
+label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #0277bd;
+    font-weight: 500;
+}
+input[type="text"], input[type="email"], input[type="password"] {
+    width: 100%;
+    padding: 0.875rem;
+    border: 2px solid #e1f5fe;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+    background: #f8fcff;
+}
+input:focus {
+    outline: none;
+    border-color: #4fc3f7;
+    box-shadow: 0 0 0 3px rgba(79, 195, 247, 0.1);
+}
+input.error {
+    border-color: #f44336;
+    background: #ffebee;
+}
+.error-message {
+    color: #f44336;
+    font-size: 0.85rem;
+    margin-top: 0.25rem;
+    display: none;
+}
+.error-message.show {
+    display: block;
+}
+.next-btn {
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, #4fc3f7 0%, #0298cf 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 1rem;
+}
+.next-btn:hover {
+    background: linear-gradient(135deg, #29b6f6 0%, #0277bd 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(79, 195, 247, 0.3);
+}
+.toggle-link {
+    text-align: center;
+    margin-top: 1.5rem;
+    color: #4fc3f7;
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+.toggle-link:hover {
+    color: #0277bd;
+    text-decoration: underline;
+}
+.hidden {
+    display: none;
+}
+@keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 480px) {
+    .container { padding: 1.5rem; margin: 0.5rem; }
+    h1 { font-size: 1.5rem; }
+    input[type="text"], input[type="email"], input[type="password"] { padding: 0.75rem; }
+    .next-btn { padding: 0.875rem; font-size: 0.95rem; }
+}
+
+
+
+
+
+
+
+
+
+
